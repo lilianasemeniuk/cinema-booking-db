@@ -29,3 +29,30 @@ CREATE TABLE screening (
     start_time   TIMESTAMP NOT NULL,
     base_price   NUMERIC(8,2) NOT NULL CHECK (base_price > 0)
 );
+
+CREATE TABLE customer (
+    customer_id SERIAL PRIMARY KEY,
+    full_name  VARCHAR(100) NOT NULL,
+    email     VARCHAR(100) NOT NULL UNIQUE,
+    phone VARCHAR(20),
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    deleted_at TIMESTAMP
+);
+
+CREATE TABLE booking (
+    booking_id  SERIAL PRIMARY KEY,
+    customer_id INT NOT NULL REFERENCES customer(customer_id),
+    status      VARCHAR(20) NOT NULL DEFAULT 'created'
+                CHECK (status IN ('created', 'paid', 'cancelled')),
+    version     INT NOT NULL DEFAULT 1,
+    created_at  TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE ticket (
+    ticket_id    SERIAL PRIMARY KEY,
+    booking_id   INT NOT NULL REFERENCES booking(booking_id) ON DELETE CASCADE,
+    screening_id INT NOT NULL REFERENCES screening(screening_id),
+    seat_id      INT NOT NULL REFERENCES seat(seat_id),
+    price        NUMERIC(8,2) NOT NULL CHECK (price > 0),
+    UNIQUE (screening_id, seat_id)
+);
