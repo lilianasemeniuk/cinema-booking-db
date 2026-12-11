@@ -10,6 +10,7 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<MovieRepository>();
 builder.Services.AddScoped<ScreeningRepository>();
 builder.Services.AddScoped<CustomerRepository>();
+builder.Services.AddScoped<ReportRepository>();
 
 var app = builder.Build();
 
@@ -27,5 +28,7 @@ app.MapGet("/movies/{movieId}/screenings",
 app.MapGet("/customers",
     (string? name, int? page, int? pageSize, CustomerRepository repository) =>
         repository.Search(name ?? "", page ?? 1, pageSize ?? 10));
+
+app.MapGet("/reports/movies", (ReportRepository repository) => repository.GetMovieStats());
 
 app.Run();
