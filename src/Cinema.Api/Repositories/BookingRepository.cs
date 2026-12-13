@@ -87,6 +87,16 @@ public class BookingRepository
         return connection.Execute(sql, new { BookingId = bookingId, ExpectedVersion = expectedVersion }, transaction);
     }
 
+    public int DeleteBooking(NpgsqlConnection connection, NpgsqlTransaction transaction, int bookingId)
+    {
+        string sql = @"
+            DELETE FROM booking
+            WHERE booking_id = @BookingId
+              AND status <> 'paid'";
+
+        return connection.Execute(sql, new { BookingId = bookingId }, transaction);
+    }
+
     public BookingDetails? GetDetails(NpgsqlConnection connection, int bookingId)
     {
         string bookingSql = @"
