@@ -10,6 +10,11 @@ services:
       - "${DB_PORT}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   flyway:
     image: flyway/flyway:11
@@ -22,7 +27,19 @@ services:
     volumes:
       - ./migrations:/flyway/sql
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+
+  api:
+    build: .
+    container_name: cinema-api
+    environment:
+      ConnectionStrings__Cinema: Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+    ports:
+      - "${API_PORT}:8080"
+    depends_on:
+      flyway:
+        condition: service_completed_successfully
 
 volumes:
   pgdata:
