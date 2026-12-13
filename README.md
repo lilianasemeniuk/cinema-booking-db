@@ -113,6 +113,14 @@ dotnet test
 
 Усього 39 тестів.
 
+Покриття коду тестами (coverlet): **76,7% рядків, 76,2% розгалужень**.
+
+Виміряти самостійно:
+```
+dotnet test --collect:"XPlat Code Coverage"
+```
+Результат — файл `coverage.cobertura.xml` у папці `tests/Cinema.Tests/TestResults` (атрибут `line-rate`).
+
 ## API
 
 | Метод | Шлях | Опис | Коди відповіді |
