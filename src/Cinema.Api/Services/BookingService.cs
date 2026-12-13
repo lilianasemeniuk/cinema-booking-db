@@ -68,6 +68,39 @@ public class BookingService
         return _repository.GetDetails(connection, bookingId)!;
     }
 
+    public BookingDetails PayBooking(int bookingId, int expectedVersion)
+    {
+        using var connection = new NpgsqlConnection(_connectionString);
+        connection.Open();
+        using var transaction = connection.BeginTransaction();
+
+        try
+        {
+            BookingDetails? current = _repository.GetBookingState(connection, transaction, bookingId);
+            if (current == null)
+                throw new BookingException("Бронювання не знайдено");
+
+            if (current.Status != "created")
+                throw new BookingException($"Оплатити неможливо: бронювання має статус '{current.Status}'");
+
+            if (current.Version != expectedVersion)
+                throw new BookingConflictException("Бронювання вже змінено іншим користувачем. Оновіть дані й спробуйте ще раз");
+
+            int updatedRows = _repository.MarkAsPaid(connection, transaction, bookingId, expectedVersion);
+            if (updatedRows == 0)
+                throw new BookingConflictException("Бронювання вже змінено іншим користувачем. Оновіть дані й спробуйте ще раз");
+
+            transaction.Commit();
+        }
+        catch
+        {
+            transaction.Rollback();
+            throw;
+        }
+
+        return _repository.GetDetails(connection, bookingId)!;
+    }
+
     public BookingDetails? GetBooking(int bookingId)
     {
         using var connection = new NpgsqlConnection(_connectionString);
