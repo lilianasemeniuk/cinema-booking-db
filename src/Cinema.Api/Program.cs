@@ -1,4 +1,6 @@
 using Cinema.Api.Repositories;
+using Cinema.Api.Models;
+using Cinema.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +13,8 @@ builder.Services.AddScoped<MovieRepository>();
 builder.Services.AddScoped<ScreeningRepository>();
 builder.Services.AddScoped<CustomerRepository>();
 builder.Services.AddScoped<ReportRepository>();
+builder.Services.AddScoped<BookingRepository>();
+builder.Services.AddScoped<BookingService>();
 
 var app = builder.Build();
 
@@ -30,5 +34,26 @@ app.MapGet("/customers",
         repository.Search(name ?? "", page ?? 1, pageSize ?? 10));
 
 app.MapGet("/reports/movies", (ReportRepository repository) => repository.GetMovieStats());
+
+app.MapGet("/bookings/{bookingId}", (int bookingId, BookingService service) =>
+{
+    BookingDetails? booking = service.GetBooking(bookingId);
+    return booking == null
+        ? Results.NotFound(new { error = "Бронювання не знайдено" })
+        : Results.Ok(booking);
+});
+
+app.MapPost("/bookings", (CreateBookingRequest request, BookingService service) =>
+{
+    try
+    {
+        BookingDetails booking = service.CreateBooking(request);
+        return Results.Created($"/bookings/{booking.BookingId}", booking);
+    }
+    catch (BookingException ex)
+    {
+        return Results.BadRequest(new { error = ex.Message });
+    }
+});
 
 app.Run();
