@@ -65,6 +65,28 @@ public class BookingRepository
         connection.Execute(sql, new { BookingId = bookingId, ScreeningId = screeningId, SeatId = seatId, Price = price }, transaction);
     }
 
+    public BookingDetails? GetBookingState(NpgsqlConnection connection, NpgsqlTransaction transaction, int bookingId)
+    {
+        string sql = @"
+            SELECT booking_id, customer_id, status, version, created_at
+            FROM booking
+            WHERE booking_id = @BookingId";
+
+        return connection.QuerySingleOrDefault<BookingDetails>(sql, new { BookingId = bookingId }, transaction);
+    }
+
+    public int MarkAsPaid(NpgsqlConnection connection, NpgsqlTransaction transaction, int bookingId, int expectedVersion)
+    {
+        string sql = @"
+            UPDATE booking
+            SET status = 'paid', version = version + 1
+            WHERE booking_id = @BookingId
+              AND version = @ExpectedVersion
+              AND status = 'created'";
+
+        return connection.Execute(sql, new { BookingId = bookingId, ExpectedVersion = expectedVersion }, transaction);
+    }
+
     public BookingDetails? GetDetails(NpgsqlConnection connection, int bookingId)
     {
         string bookingSql = @"
