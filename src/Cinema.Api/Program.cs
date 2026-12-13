@@ -75,4 +75,31 @@ app.MapPut("/bookings/{bookingId}/pay",
     }
 });
 
+app.MapDelete("/bookings/{bookingId}", (int bookingId, BookingService service) =>
+{
+    try
+    {
+        bool deleted = service.CancelBooking(bookingId);
+        return deleted
+            ? Results.NoContent()
+            : Results.NotFound(new { error = "Бронювання не знайдено" });
+    }
+    catch (BookingConflictException ex)
+    {
+        return Results.Conflict(new { error = ex.Message });
+    }
+    catch (BookingException ex)
+    {
+        return Results.BadRequest(new { error = ex.Message });
+    }
+});
+
+app.MapDelete("/customers/{customerId}", (int customerId, CustomerRepository repository) =>
+{
+    bool deleted = repository.SoftDelete(customerId);
+    return deleted
+        ? Results.NoContent()
+        : Results.NotFound(new { error = "Клієнта не знайдено або його вже видалено" });
+});
+
 app.Run();
