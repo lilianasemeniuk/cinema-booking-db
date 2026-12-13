@@ -32,4 +32,18 @@ public class CustomerRepository
             Offset = (page - 1) * pageSize
         }).ToList();
     }
+
+    public bool SoftDelete(int customerId)
+    {
+        using var connection = new NpgsqlConnection(_connectionString);
+
+        string sql = @"
+            UPDATE customer
+            SET deleted_at = NOW()
+            WHERE customer_id = @CustomerId
+              AND deleted_at IS NULL";
+
+        int updatedRows = connection.Execute(sql, new { CustomerId = customerId });
+        return updatedRows > 0;
+    }
 }
