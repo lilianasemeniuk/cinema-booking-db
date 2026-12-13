@@ -54,6 +54,12 @@ cinema-booking-db/
 
 Потрібен лише встановлений Docker Desktop.
 
+0. Клонувати репозиторій:
+   ```
+   git clone https://github.com/lilianasemeniuk/cinema-booking-db.git
+   cd cinema-booking-db
+   ```
+
 1. Скопіювати файл зі змінними середовища:
    ```
    copy .env.example .env
@@ -97,6 +103,11 @@ Swagger: http://localhost:5148/swagger
 
 ```
 dotnet test
+```
+
+Запустити тести одного файлу (класу):
+```
+dotnet test --filter "FullyQualifiedName~BookingServiceTests"
 ```
 
 Тести використовують **окрему базу `cinema_test`**. Перед кожним тестом вона очищається,
