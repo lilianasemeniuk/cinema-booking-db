@@ -101,6 +101,38 @@ public class BookingService
         return _repository.GetDetails(connection, bookingId)!;
     }
 
+    public bool CancelBooking(int bookingId)
+    {
+        using var connection = new NpgsqlConnection(_connectionString);
+        connection.Open();
+        using var transaction = connection.BeginTransaction();
+
+        try
+        {
+            BookingDetails? current = _repository.GetBookingState(connection, transaction, bookingId);
+            if (current == null)
+            {
+                transaction.Rollback();
+                return false;
+            }
+
+            if (current.Status == "paid")
+                throw new BookingException("Оплачене бронювання скасувати неможливо");
+
+            int deletedRows = _repository.DeleteBooking(connection, transaction, bookingId);
+            if (deletedRows == 0)
+                throw new BookingConflictException("Бронювання вже змінено іншим користувачем. Оновіть дані й спробуйте ще раз");
+
+            transaction.Commit();
+            return true;
+        }
+        catch
+        {
+            transaction.Rollback();
+            throw;
+        }
+    }
+
     public BookingDetails? GetBooking(int bookingId)
     {
         using var connection = new NpgsqlConnection(_connectionString);
