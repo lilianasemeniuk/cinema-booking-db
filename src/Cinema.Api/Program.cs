@@ -14,6 +14,7 @@ builder.Services.AddScoped<ScreeningRepository>();
 builder.Services.AddScoped<CustomerRepository>();
 builder.Services.AddScoped<ReportRepository>();
 builder.Services.AddScoped<BookingRepository>();
+
 builder.Services.AddScoped<BookingService>();
 
 var app = builder.Build();
@@ -49,6 +50,24 @@ app.MapPost("/bookings", (CreateBookingRequest request, BookingService service) 
     {
         BookingDetails booking = service.CreateBooking(request);
         return Results.Created($"/bookings/{booking.BookingId}", booking);
+    }
+    catch (BookingException ex)
+    {
+        return Results.BadRequest(new { error = ex.Message });
+    }
+});
+
+app.MapPut("/bookings/{bookingId}/pay",
+    (int bookingId, PayBookingRequest request, BookingService service) =>
+{
+    try
+    {
+        BookingDetails booking = service.PayBooking(bookingId, request.Version);
+        return Results.Ok(booking);
+    }
+    catch (BookingConflictException ex)
+    {
+        return Results.Conflict(new { error = ex.Message });
     }
     catch (BookingException ex)
     {
